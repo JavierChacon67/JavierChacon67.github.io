@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>CanvasVerse - Crea e Imagina</title>
+  <style>
+    :root {
+      --primary: #7c4dff;
+      --primary-hover: #651fff;
+      --bg-dark: #0f111a;
+      --panel-bg: rgba(22, 25, 38, 0.95);
+      --text: #ffffff;
+      --text-muted: #a0a5b5;
+      --accent-danger: #ff5252;
+      --accent-success: #00e676;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Pantallas */
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* 1. PANTALLA DE INICIO */
+    #homeScreen {
+      background: radial-gradient(circle at center, #1a1c2e 0%, var(--bg-dark) 100%);
+      text-align: center;
+    }
+
+    .card {
+      background: var(--panel-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 40px 30px;
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      max-width: 480px;
+      width: 90%;
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      color: var(--text);
+      margin-bottom: 10px;
+      font-weight: 800;
+    }
+
+    h1 span {
+      color: var(--primary);
+    }
+
+    p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.5;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 14px 32px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 20px rgba(124, 77, 255, 0.4);
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(124, 77, 255, 0.6);
+    }
+
+    /* 2. PANTALLA DE DIBUJO */
+    #drawScreen {
+      padding: 10px;
+      gap: 10px;
+    }
+
+    .toolbar {
+      width: 100%;
+      max-width: 1000px;
+      background: var(--panel-bg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 10px 15px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .tool-btn:hover, .tool-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .tool-btn.danger {
+      background: rgba(255, 82, 82, 0.1);
+      border-color: var(--accent-danger);
+      color: var(--accent-danger);
+    }
+
+    .tool-btn.danger:hover {
+      background: var(--accent-danger);
+      color: #fff;
+    }
+
+    .tool-btn.success {
+      background: rgba(0, 230, 118, 0.1);
+      border-color: var(--accent-success);
+      color: var(--accent-success);
+    }
+
+    .tool-btn.success:hover {
+      background: var(--accent-success);
+      color: #000;
+    }
+
+    /* Selectores */
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch {
+      border: 2px solid #fff;
+      border-radius: 50%;
+    }
+
+    .size-slider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      width: 90px;
+      accent-color: var(--primary);
+    }
+
+    /* Contenedor del Canvas */
+    .canvas-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1000px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. PANTALLA DE INICIO -->
+  <div class="screen active" id="homeScreen">
+    <div class="card">
+      <div class="logo">🎨</div>
+      <h1>Bienvenidos a <span>CanvasVerse</span></h1>
+      <p>Libera tu creatividad. Dibuja, pinta y crea cualquier idea en un lienzo digital completo y fácil de usar.</p>
+      <button class="btn" onclick="openCanvas()">Comenzar a Dibujar</button>
+    </div>
+  </div>
+
+  <!-- 2. PANTALLA DE DIBUJO -->
+  <div class="screen" id="drawScreen">
+    <div class="toolbar">
+      
+      <!-- Herramientas principales -->
+      <div class="tool-group">
+        <button class="tool-btn active" id="btnBrush" onclick="setTool('brush')">✏️ Pincel</button>
+        <button class="tool-btn" id="btnEraser" onclick="setTool('eraser')">🧹 Borrar</button>
+      </div>
+
+      <!-- Color y Tamaño -->
+      <div class="tool-group">
+        <input type="color" id="colorPicker" value="#7c4dff" onchange="updateColor()">
+        <div class="size-slider">
+          <span>Grosor:</span>
+          <input type="range" id="sizePicker" min="1" max="50" value="5" oninput="updateSize()">
+          <span id="sizeVal">5px</span>
+        </div>
+      </div>
+
+      <!-- Acciones del lienzo -->
+      <div class="tool-group">
+        <button class="tool-btn danger" onclick="clearCanvas()">🗑️ Limpiar</button>
+        <button class="tool-btn success" onclick="downloadCanvas()">💾 Guardar</button>
+        <button class="tool-btn" onclick="goHome()">🏠 Salir</button>
+      </div>
+
+    </div>
+
+    <div class="canvas-container" id="canvasContainer">
+      <canvas id="paintCanvas"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('paintCanvas');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('canvasContainer');
+
+    let isDrawing = false;
+    let currentTool = 'brush'; // 'brush' o 'eraser'
+    let currentColor = '#7c4dff';
+    let currentSize = 5;
+
+    // Cambiar de pantalla
+    function openCanvas() {
+      document.getElementById('homeScreen').classList.remove('active');
+      document.getElementById('drawScreen').classList.add('active');
+      resizeCanvas();
+    }
+
+    function goHome() {
+      document.getElementById('drawScreen').classList.remove('active');
+      document.getElementById('homeScreen').classList.add('active');
+    }
+
+    // Ajustar el tamaño del canvas al contenedor manteniendo resolución alta
+    function resizeCanvas() {
+      // Guardar el dibujo actual antes de redimensionar
+      const tempCanvas = document.createElement('canvas');
+      const tempCtx = tempCanvas.getContext('2d');
+      tempCanvas.width = canvas.width;
+      tempCanvas.height = canvas.height;
+      tempCtx.drawImage(canvas, 0, 0);
+
+      // Redimensionar
+      canvas.width = container.clientWidth;
+      canvas.height = container.clientHeight;
+
+      // Fondo blanco por defecto
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Restaurar el dibujo previo
+      ctx.drawImage(tempCanvas, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    // Eventos de Dibujo (Mouse y Pantalla Táctil)
+    function getCoordinates(e) {
+      const rect = canvas.getBoundingClientRect();
+      let x, y;
+
+      if (e.touches && e.touches[0]) {
+        x = e.touches[0].clientX - rect.left;
+        y = e.touches[0].clientY - rect.top;
+      } else {
+        x = e.clientX - rect.left;
+        y = e.clientY - rect.top;
+      }
+      return { x, y };
+    }
+
+    function startDrawing(e) {
+      isDrawing = true;
+      const { x, y } = getCoordinates(e);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      draw(e);
+    }
+
+    function stopDrawing() {
+      isDrawing = false;
+      ctx.beginPath();
+    }
+
+    function draw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+
+      const { x, y } = getCoordinates(e);
+
+      ctx.lineWidth = currentSize;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (currentTool === 'eraser') {
+        ctx.strokeStyle = '#ffffff';
+      } else {
+        ctx.strokeStyle = currentColor;
+      }
+
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+    }
+
+    // Event Listeners para Mouse
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseleave', stopDrawing);
+
+    // Event Listeners para Táctil (Celulares/Tablets)
+    canvas.addEventListener('touchstart', startDrawing);
+    canvas.addEventListener('touchend', stopDrawing);
+    canvas.addEventListener('touchmove', draw);
+
+    // Configuración de Herramientas
+    function setTool(tool) {
+      currentTool = tool;
+      document.getElementById('btnBrush').classList.toggle('active', tool === 'brush');
+      document.getElementById('btnEraser').classList.toggle('active', tool === 'eraser');
+    }
+
+    function updateColor() {
+      currentColor = document.getElementById('colorPicker').value;
+      setTool('brush'); // Si cambia color, cambia automáticamente a pincel
+    }
+
+    function updateSize() {
+      currentSize = document.getElementById('sizePicker').value;
+      document.getElementById('sizeVal').innerText = currentSize + 'px';
+    }
+
+    function clearCanvas() {
+      if (confirm('¿Estás seguro de que deseas borrar todo el dibujo?')) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    function downloadCanvas() {
+      const link = document.createElement('a');
+      link.download = 'mi_dibujo_canvasverse.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+  </script>
+</body>
+</html>

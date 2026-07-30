@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Yamaha MT-09 GP Experience</title>
+  <style>
+    :root {
+      --primary: #00f0ff;
+      --accent: #ff0055;
+      --dark-bg: #08090c;
+      --card-bg: rgba(12, 14, 20, 0.92);
+      --text: #f0f3f8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--dark-bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Inicio con imagen de fondo */
+    #homeScreen {
+      background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(8, 9, 12, 0.9)), 
+                  url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=1920&auto=format&fit=crop') no-repeat center center fixed;
+      background-size: cover;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 35px 25px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.25);
+      backdrop-filter: blur(12px);
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      color: var(--primary);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 900;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+    }
+
+    .subtitle {
+      color: var(--accent);
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+    }
+
+    p {
+      color: #a0a8b8;
+      margin-bottom: 25px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #000;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.2s;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.8);
+      background: #fff;
+    }
+
+    /* Selector Niveles */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 15px;
+      width: 100%;
+    }
+
+    .level-btn {
+      aspect-ratio: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid var(--primary);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 1.3rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .level-btn:hover {
+      background: var(--primary);
+      color: #000;
+      box-shadow: 0 0 15px var(--primary);
+    }
+
+    /* Juego */
+    .game-wrapper {
+      width: 100%;
+      max-width: 950px;
+      height: 100%;
+      max-height: 580px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hud {
+      width: 100%;
+      background: rgba(10, 12, 16, 0.95);
+      padding: 12px 20px;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      color: var(--primary);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-bottom: none;
+    }
+
+    canvas {
+      background: #0f1118;
+      border-radius: 0 0 12px 12px;
+      width: 100%;
+      height: 100%;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.9);
+      touch-action: none;
+    }
+
+    /* Controles Táctiles */
+    .mobile-controls {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      margin-top: 10px;
+      gap: 10px;
+    }
+
+    .ctrl-group {
+      display: flex;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--primary);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: bold;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:active {
+      background: var(--primary);
+      color: #000;
+    }
+
+    .btn-jump {
+      background: var(--accent) !important;
+      color: #fff !important;
+      border-color: var(--accent) !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. INICIO -->
+  <div class="screen active" id="homeScreen">
+    <div class="card">
+      <h1>YAMAHA MT-09</h1>
+      <div class="subtitle">Bike Race GP Edition</div>
+      <p>Controla la superbike hypernaked de 890cc en 5 pistas GP profesionales. Acelera, equilibra y salta para cruzar la meta.</p>
+      <button class="btn" onclick="showScreen('levelsScreen')">Elegir Nivel</button>
+    </div>
+  </div>
+
+  <!-- 2. NIVELES -->
+  <div class="screen" id="levelsScreen">
+    <div class="card">
+      <h1>Circuitos GP</h1>
+      <p>Selecciona un circuito para iniciar la carrera:</p>
+      <div class="levels-grid" id="levelsGrid"></div>
+      <button class="btn" style="margin-top: 25px; background: transparent; color: var(--text); border: 1px solid var(--text);" onclick="showScreen('homeScreen')">Volver</button>
+    </div>
+  </div>
+
+  <!-- 3. JUEGO -->
+  <div class="screen" id="gameScreen">
+    <div class="game-wrapper">
+      <div class="hud">
+        <span id="levelDisplay">Circuito GP 1</span>
+        <span style="font-size: 0.8rem; color: #8a99ad;">Acelerar: D/Right | Inclinar: A/D | Salto: ESPACIO/Up</span>
+        <button onclick="exitGame()" style="background: none; border: none; color: var(--accent); font-weight: bold; cursor: pointer;">SALIR</button>
+      </div>
+      <canvas id="gameCanvas" width="950" height="480"></canvas>
+      
+      <div class="mobile-controls">
+        <div class="ctrl-group">
+          <div class="ctrl-btn" ontouchstart="setKey('ArrowLeft', true)" ontouchend="setKey('ArrowLeft', false)">↩️ ATRÁS</div>
+          <div class="ctrl-btn" ontouchstart="setKey('ArrowRight', true)" ontouchend="setKey('ArrowRight', false)">↪️ ADELANTE</div>
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-btn btn-jump" ontouchstart="doJump()">🚀 SALTAR</div>
+          <div class="ctrl-btn" style="background: var(--primary); color:#000;" ontouchstart="setKey('KeyD', true)" ontouchend="setKey('KeyD', false)">⚡ ACELERAR</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    const levelsGrid = document.getElementById('levelsGrid');
+    for (let i = 1; i <= 5; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'level-btn';
+      btn.innerText = i;
+      btn.onclick = () => startLevel(i);
+      levelsGrid.appendChild(btn);
+    }
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let currentLevel = 1;
+    let gameLoopId;
+    let isGameOver = false;
+
+    // Estado del Teclado Evitando Trabas
+    const keys = {};
+
+    function setKey(code, state) {
+      keys[code] = state;
+    }
+
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        doJump();
+      }
+    });
+
+    window.addEventListener('keyup', e => {
+      keys[e.code] = false;
+    });
+
+    // Limpia teclas si la ventana pierde el foco para evitar que se quede acelerando
+    window.addEventListener('blur', () => {
+      for (let k in keys) keys[k] = false;
+    });
+
+    // Física de la Moto
+    let bike = {
+      x: 100,
+      y: 200,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      angularVelocity: 0,
+      radius: 18,
+      isGrounded: false
+    };
+
+    let terrain = [];
+    let finishX = 0;
+
+    function doJump() {
+      if (bike.isGrounded && !isGameOver) {
+        bike.vy = -10.8;
+        bike.isGrounded = false;
+      }
+    }
+
+    // Pistas GP Diferenciadas
+    function generateTerrain(level) {
+      terrain = [];
+      let totalLength = 2500 + level * 600;
+
+      for (let x = 0; x < totalLength; x += 15) {
+        let y = 330;
+
+        if (level === 1) {
+          y += Math.sin(x * 0.004) * 25; // Ondulaciones suaves de alta velocidad
+        } else if (level === 2) {
+          y += Math.sin(x * 0.007) * 40; // Peraltes y subidas
+          if (x > 600 && x % 450 < 70) y -= (x % 450) * 0.7;
+        } else if (level === 3) {
+          y += Math.sin(x * 0.009) * 50; // Rampas de salto doble
+          if (x % 380 < 90) y -= (x % 380) * 1.2;
+        } else if (level === 4) {
+          y += Math.sin(x * 0.012) * 60 + Math.cos(x * 0.006) * 35; // Pista técnica chicana
+        } else if (level === 5) {
+          y += Math.sin(x * 0.01) * 75; // Circuito GP Extremo
+          if (x % 320 < 100) y -= (x % 320) * 1.5;
+        }
+
+        terrain.push({ x, y });
+      }
+
+      finishX = totalLength - 180;
+    }
+
+    function getTerrainY(x) {
+      for (let i = 0; i < terrain.length - 1; i++) {
+        if (x >= terrain[i].x && x <= terrain[i+1].x) {
+          let t = (x - terrain[i].x) / (terrain[i+1].x - terrain[i].x);
+          return terrain[i].y * (1 - t) + terrain[i+1].y * t;
+        }
+      }
+      return 330;
+    }
+
+    function startLevel(level) {
+      currentLevel = level;
+      isGameOver = false;
+      
+      // Reset completo
+      for (let k in keys) keys[k] = false;
+
+      bike.x = 100;
+      bike.y = 200;
+      bike.vx = 0;
+      bike.vy = 0;
+      bike.angle = 0;
+      bike.angularVelocity = 0;
+
+      generateTerrain(level);
+
+      document.getElementById('levelDisplay').innerText = `Circuito GP - Nivel ${currentLevel}`;
+      showScreen('gameScreen');
+      cancelAnimationFrame(gameLoopId);
+      gameLoop();
+    }
+
+    function exitGame() {
+      for (let k in keys) keys[k] = false;
+      cancelAnimationFrame(gameLoopId);
+      showScreen('levelsScreen');
+    }
+
+    function update() {
+      if (isGameOver) return;
+
+      // Gravedad
+      bike.vy += 0.42;
+
+      // Aceleración Controlada
+      if (keys['KeyD'] || keys['ArrowRight']) {
+        bike.vx += 0.38;
+      }
+      if (keys['KeyA'] || keys['ArrowLeft']) {
+        bike.vx -= 0.22;
+      }
+
+      // Control de Inclinación
+      if (keys['ArrowLeft'] || keys['KeyA']) bike.angularVelocity -= 0.006;
+      if (keys['ArrowRight'] || keys['KeyD']) bike.angularVelocity += 0.006;
+
+      bike.x += bike.vx;
+      bike.y += bike.vy;
+      bike.angle += bike.angularVelocity;
+      
+      bike.vx *= 0.975; // Rozamiento
+      bike.angularVelocity *= 0.88;
+
+      // Colisión con Asfalto
+      let groundY = getTerrainY(bike.x);
+      if (bike.y + bike.radius >= groundY) {
+        bike.y = groundY - bike.radius;
+        bike.vy = 0;
+        bike.isGrounded = true;
+
+        let nextY = getTerrainY(bike.x + 10);
+        let slope = Math.atan2(nextY - groundY, 10);
+        bike.angle += (slope - bike.angle) * 0.2;
+      } else {
+        bike.isGrounded = false;
+      }
+
+      // Caída por inclinación excesiva
+      let normAngle = Math.abs(bike.angle % (Math.PI * 2));
+      if (bike.isGrounded && (normAngle > Math.PI / 2.2 && normAngle < (Math.PI * 1.5))) {
+        crash("¡Caída! Has volcado la MT-09");
+        return;
+      }
+
+      // Meta
+      if (bike.x >= finishX) {
+        isGameOver = true;
+        setTimeout(() => {
+          if (currentLevel < 5) {
+            alert(`¡Victoria en el Circuito ${currentLevel}! Avanzando al siguiente.`);
+            startLevel(currentLevel + 1);
+          } else {
+            alert("🏆 ¡CAMPEÓN DEL GRAND PRIX! Has superado los 5 circuitos en tu Yamaha MT-09.");
+            showScreen('levelsScreen');
+          }
+        }, 100);
+      }
+    }
+
+    function crash(msg) {
+      isGameOver = true;
+      setTimeout(() => {
+        alert(msg);
+        startLevel(currentLevel);
+      }, 100);
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      // Seguimiento suave de cámara
+      ctx.translate(-bike.x + 200, -bike.y + 280);
+
+      // Fondo GP (Cielo y Gradas con luces)
+      ctx.fillStyle = '#0a0d14';
+      ctx.fillRect(bike.x - 300, -300, canvas.width + 600, canvas.height + 600);
+
+      // Ilustración de Gradas al Fondo
+      ctx.fillStyle = '#141a29';
+      ctx.fillRect(bike.x - 300, 100, canvas.width + 600, 150);
+      for (let lx = bike.x - 200; lx < bike.x + 800; lx += 40) {
+        ctx.fillStyle = (lx % 80 === 0) ? '#00f0ff' : '#ff0055';
+        ctx.fillRect(lx, 120, 4, 4);
+      }
+
+      // Pista de Carreras - Asfalto
+      ctx.beginPath();
+      ctx.moveTo(terrain[0].x, terrain[0].y);
+      terrain.forEach(pt => ctx.lineTo(pt.x, pt.y));
+      ctx.lineTo(terrain[terrain.length - 1].x, canvas.height + 500);
+      ctx.lineTo(0, canvas.height + 500);
+      ctx.fillStyle = '#1e222d';
+      ctx.fill();
+
+      // Bordes GP (Pianos Rojo y Blanco)
+      ctx.strokeStyle = '#ff2a2a';
+      ctx.lineWidth = 8;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 8;
+      ctx.setLineDash([20, 20]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Líneas de carril discontinuas
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([15, 15]);
+      ctx.beginPath();
+      terrain.forEach(pt => ctx.lineTo(pt.x, pt.y + 18));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Arco de Meta🏁
+      let metaY = getTerrainY(finishX);
+      ctx.fillStyle = '#ff0055';
+      ctx.fillRect(finishX, metaY - 90, 10, 90);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(finishX + 10, metaY - 90, 10, 90);
+      ctx.font = '30px Arial';
+      ctx.fillText('🏁', finishX - 10, metaY - 95);
+
+      // --- DIBUJO DETALLADO DE LA YAMAHA MT-09 ---
+      ctx.save();
+      ctx.translate(bike.x, bike.y);
+      ctx.rotate(bike.angle);
+
+      // 1. Ruedas de Aleación Deportivas
+      ctx.fillStyle = '#111';
+      ctx.strokeStyle = '#00f0ff'; // Color Cian icónico Yamaha
+      ctx.lineWidth = 3;
+
+      // Rueda Trasera
+      ctx.beginPath();
+      ctx.arc(-22, 6, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Rueda Delantera
+      ctx.beginPath();
+      ctx.arc(22, 6, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Disco de Freno Delantero
+      ctx.strokeStyle = '#888';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(22, 6, 7, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // 2. Basculante y Escape Inferior (Underbelly Exhaust)
+      ctx.fillStyle = '#333';
+      ctx.fillRect(-12, 8, 14, 5); // Escape corto
+      ctx.strokeStyle = '#555';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-22, 6);
+      ctx.lineTo(-6, 2); // Basculante trasero
+      ctx.stroke();
+
+      // 3. Chasis Deltabox Expuesto y Motor CP3
+      ctx.fillStyle = '#222';
+      ctx.fillRect(-8, -4, 16, 10); // Bloque motor tricilíndrico
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-18, 2);
+      ctx.lineTo(-4, -10);
+      ctx.lineTo(10, -10);
+      ctx.lineTo(22, 6); // Horquilla telescópica delantera
+      ctx.stroke();
+
+      // 4. Tanque de Gasolina Esculpido MT-09
+      ctx.fillStyle = '#00f0ff';
+      ctx.beginPath();
+      ctx.moveTo(-8, -10);
+      ctx.lineTo(6, -18);
+      ctx.lineTo(15, -10);
+      ctx.lineTo(2, -4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Toma de aire lateral
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      ctx.moveTo(4, -14);
+      ctx.lineTo(10, -10);
+      ctx.lineTo(6, -8);
+      ctx.closePath();
+      ctx.fill();
+
+      // 5. Asiento Deportivo
+      ctx.fillStyle = '#1a1a1a';
+      ctx.beginPath();
+      ctx.moveTo(-18, -8);
+      ctx.lineTo(-6, -10);
+      ctx.lineTo(-2, -4);
+      ctx.lineTo(-14, -2);
+      ctx.closePath();
+      ctx.fill();
+
+      // 6. Faro LED Frontal Óptico Bifuncional
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = '#00f0ff';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(17, -10, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // 7. Piloto Deportivo
+      // Cuerpo / Mono de carreras
+      ctx.fillStyle = '#ff0055';
+      ctx.beginPath();
+      ctx.arc(-4, -16, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Casco con Visera
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      ctx.arc(0, -25, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#00f0ff'; // Visera reluciente
+      ctx.fillRect(2, -27, 4, 3);
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    function gameLoop() {
+      update();
+      render();
+      if (!isGameOver) {
+        gameLoopId = requestAnimationFrame(gameLoop);
+      }
+    }
+  </script>
+</body>
+</html>
